@@ -42,10 +42,10 @@ The application runs locally on the user's computer and stores information in an
 ### Create Account
 ![TaskFlow AI registration page](screenshots/registration.png)
 
-### Tasks — Empty State
-![TaskFlow AI tasks page empty state](screenshots/tasks-empty-state.png)
+### Tasks — Calender
+![TaskFlow AI tasks page empty state](screenshots/calender.png)
 
-> The task screenshot shows the empty state. Add a screenshot with sample tasks here after creating demonstration data, if you want to show the populated task list in your GitHub presentation.
+
 
 ---
 

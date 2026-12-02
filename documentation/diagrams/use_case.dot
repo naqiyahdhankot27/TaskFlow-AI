@@ -1,0 +1,16 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.55", ranksep="0.8", label="TaskFlow — Use Case Diagram", labelloc=t, fontsize=20, fontname="Arial"];
+node [fontname="Arial", fontsize=10]; edge [fontname="Arial", fontsize=9];
+actor [shape=plaintext, label="Student / User"];
+subgraph cluster_app { label="TaskFlow System"; style="rounded"; color="#526581"; fontsize=12;
+dashboard [shape=ellipse,label="View Dashboard"];
+create [shape=ellipse,label="Create Task"];
+edit [shape=ellipse,label="Update Task Progress"];
+delete [shape=ellipse,label="Delete Task"];
+filter [shape=ellipse,label="Search / Filter Tasks"];
+project [shape=ellipse,label="Create Project"];
+deadline [shape=ellipse,label="View Deadline / Overdue Status"];
+risk [shape=ellipse,label="View ML Deadline-Risk Estimate"];
+report [shape=ellipse,label="View Progress Summary"];
+}
+actor -> dashboard; actor -> create; actor -> edit; actor -> delete; actor -> filter; actor -> project; actor -> deadline; actor -> risk; actor -> report;
+}

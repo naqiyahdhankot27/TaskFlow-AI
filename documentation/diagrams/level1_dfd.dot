@@ -1,0 +1,23 @@
+digraph G {
+ graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.55", ranksep="0.75", label="TaskFlow AI — Level 1 Data Flow Diagram", labelloc=t, fontsize=18, fontname="Arial"];
+ node [fontname="Arial", fontsize=10, style=filled, color="#64748b"];
+ user [shape=box, fillcolor="#f1f5f9", label="Student / User"];
+ ui [shape=box, fillcolor="#dbeafe", label="1. Task & Project\nManagement"];
+ calendar [shape=box, fillcolor="#dbeafe", label="2. Calendar &\nDependency Rules"];
+ reminder [shape=box, fillcolor="#ffedd5", label="3. Deadline Reminder\nGeneration"];
+ ml [shape=box, fillcolor="#dcfce7", label="4. ML Risk &\nEvaluation"];
+ db [shape=cylinder, fillcolor="#f3e8ff", label="D1: SQLite Database\nProjects, Tasks, Notifications"];
+ user -> ui [label="task/project input, progress"];
+ ui -> user [label="dashboard, task list"];
+ ui -> db [label="CRUD task/project records"];
+ db -> ui [label="saved records"];
+ user -> calendar [label="month selection"];
+ calendar -> db [label="query due dates and prerequisites"];
+ db -> calendar [label="tasks, dependency status"];
+ calendar -> user [label="calendar, blocked-task guidance"];
+ db -> reminder [label="unfinished tasks and due dates"];
+ reminder -> db [label="deduplicated reminder records/read state"];
+ reminder -> user [label="in-app/browser alerts"];
+ db -> ml [label="task features"];
+ ml -> user [label="risk estimate, hold-out evaluation metrics"];
+}

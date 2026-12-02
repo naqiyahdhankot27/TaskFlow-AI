@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Tasks · TaskFlow AI{% endblock %}
+{% block breadcrumb %}My tasks{% endblock %}
+{% block content %}
+<div class="welcome-row tasks-welcome">
+    <div><p class="eyebrow">YOUR PLAN, YOUR PACE</p><h1>My <span class="gradient-text">tasks.</span></h1><p class="subheading">Capture it. Prioritize it. Get it done.</p></div>
+    <a class="button button-primary" href="#createTaskForm"><span>＋</span> Create task</a>
+</div>
+
+<section class="panel create-panel" id="createTaskForm">
+    <div class="panel-heading"><div><p class="eyebrow">ADD SOMETHING TO YOUR LIST</p><h2>Create a task</h2></div><span class="panel-badge">New task</span></div>
+    <form action="{{ url_for('create_task') }}" method="post" class="task-form">
+        <div class="form-field field-wide"><label for="title">Task title *</label><input id="title" name="title" placeholder="e.g. Complete DAA project documentation" maxlength="150" required></div>
+        <div class="form-field field-wide"><label for="description">Description</label><textarea id="description" name="description" rows="2" placeholder="Add a few details (optional)"></textarea></div>
+        <div class="form-field"><label for="project_id">Project</label><select id="project_id" name="project_id"><option value="">No project</option>{% for project in projects %}<option value="{{ project.id }}">{{ project.name }}</option>{% endfor %}</select></div>
+        <div class="form-field"><label for="category">Category</label><input id="category" name="category" placeholder="Study, Personal, Coding" value="Study" maxlength="50"></div>
+        <div class="form-field"><label for="due_date">Deadline *</label><input id="due_date" name="due_date" type="date" min="2000-01-01" required></div>
+        <div class="form-field"><label for="priority">Priority</label><select id="priority" name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+        <div class="form-field"><label for="estimated_hours">Estimated hours</label><input id="estimated_hours" name="estimated_hours" type="number" min="0.25" max="500" step="0.25" value="2"></div>
+        <div class="form-field"><label for="status">Status</label><select id="status" name="status"><option>To Do</option><option>In Progress</option><option>Done</option></select></div>
+        <div class="form-field"><label for="depends_on_id">Depends on (optional)</label><select id="depends_on_id" name="depends_on_id"><option value="">No prerequisite</option>{% for dependency in possible_dependencies %}<option value="{{ dependency.id }}">{{ dependency.title }} ({{ dependency.status }})</option>{% endfor %}</select></div>
+        <div class="form-field"><label for="progress">Progress: <span id="progressValue">0</span>%</label><input id="progress" name="progress" type="range" min="0" max="100" step="5" value="0"></div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Save task <span>↗</span></button><span class="form-hint">You can update progress at any time.</span></div>
+    </form>
+</section>
+
+<section class="panel all-tasks-panel">
+    <div class="panel-heading"><div><p class="eyebrow">MAKE IT HAPPEN</p><h2>All tasks <span class="heading-count">{{ tasks|length }}</span></h2></div></div>
+    <form method="get" action="{{ url_for('task_list') }}" class="filter-bar">
+        <div class="search-field"><span>⌕</span><input type="search" name="search" value="{{ search_text }}" placeholder="Search tasks or categories..."></div>
+        <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value in ['To Do','In Progress','Done'] %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+        <select name="priority" aria-label="Filter by priority"><option value="">All priorities</option>{% for value in ['High','Medium','Low'] %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ value }} priority</option>{% endfor %}</select>
+        <button class="button button-secondary" type="submit">Filter</button>
+    </form>
+
+    {% if tasks %}
+    <div class="table-wrap">
+        <table class="tasks-table">
+            <thead><tr><th>TASK</th><th>PRIORITY</th><th>DEADLINE</th><th>PROGRESS</th><th>STATUS / DEPENDENCY</th><th>ACTIONS</th></tr></thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr class="{% if task.status != 'Done' and task.due_date < today|default('0000-00-00') %}overdue-row{% endif %}">
+                    <td class="task-cell"><strong>{{ task.title }}</strong><small>{{ task.project_name or task.category }}{% if task.description %} · {{ task.description }}{% endif %}</small></td>
+                    <td><span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span></td>
+                    <td><span class="deadline-label {% if task.deadline_label.endswith('overdue') %}deadline-overdue{% elif task.deadline_label == 'Due today' %}deadline-today{% endif %}">{{ task.deadline_label }}</span><small class="date-small">{{ task.due_date }}</small></td>
+                    <td class="progress-cell"><div class="progress-number">{{ task.progress }}%</div><div class="progress-track"><span style="width: {{ task.progress }}%"></span></div></td>
+                    <td><span class="status-pill status-{{ task.status|lower|replace(' ', '-') }}">{{ task.status }}</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="icon-button edit-task-button" title="Update progress" data-task-id="{{ task.id }}" data-task-title="{{ task.title|e }}" data-task-status="{{ task.status }}" data-task-progress="{{ task.progress }}">↗</button>
+                            <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" class="inline-form confirm-delete-form"><button type="submit" class="icon-button delete-button" title="Delete task" aria-label="Delete {{ task.title }}">×</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="risk-detail-row"><td colspan="6"><span class="risk-indicator risk-{{ task.risk.label|lower }}"><i></i> ML estimate: {{ task.risk.label }}{% if task.status != 'Done' %} ({{ task.risk.probability }}% model estimate){% endif %}</span><span class="risk-disclaimer">Synthetic-data demo; see ML evaluation</span></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-illustration">☷</div><h3>No tasks found</h3><p>Create a task or change your filters to see your work here.</p></div>
+    {% endif %}
+</section>
+
+<div class="modal-backdrop" id="progressModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button type="button" class="modal-close" id="closeProgressModal" aria-label="Close">×</button>
+        <p class="eyebrow">KEEP YOUR MOMENTUM</p><h2 id="modalTitle">Update progress</h2><p class="modal-task-name" id="modalTaskName"></p>
+        <form id="progressUpdateForm" method="post">
+            <label for="modalStatus">Status</label><select id="modalStatus" name="status"><option>To Do</option><option>In Progress</option><option>Done</option></select>
+            <label for="modalProgress">Completion <strong><span id="modalProgressValue">0</span>%</strong></label><input id="modalProgress" name="progress" type="range" min="0" max="100" step="5" value="0">
+            <div class="modal-progress-track"><span id="modalProgressBar"></span></div>
+            <button class="button button-primary full-button" type="submit">Save progress</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>{% endblock %}

@@ -1,0 +1,30 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Local databases and backups
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*_backup*
+data/*before_auth*
+
+# Generated Flask secret key
+data/.secret_key
+
+# Environment files and secrets
+.env
+.env.*
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.45", label="TaskFlow — System Architecture", labelloc=t, fontsize=20, fontname="Arial"];
+node [shape=box,style="rounded,filled",fontname="Arial",fontsize=10,fillcolor="#eef2ff",color="#64748b"]; edge [fontname="Arial",fontsize=9];
+browser [label="Presentation Layer\nHTML + CSS + JavaScript"];
+flask [label="Application Layer\nPython + Flask Routes + Validation"];
+logic [label="Business Logic Layer\nProgress, due-date rules, summaries,\ndemo ML risk estimate"];
+db [shape=cylinder,fillcolor="#dcfce7",label="Data Layer\nSQLite: projects, tasks"];
+browser -> flask [label="HTTP request / form data"];
+flask -> logic [label="Validated input"];
+logic -> db [label="SQL queries"];
+db -> logic [label="Rows / aggregates"];
+logic -> flask [label="Computed results"];
+flask -> browser [label="HTML response / feedback"];
+}

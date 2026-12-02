@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}">
+                <span class="brand-mark">✦</span>
+                <span>taskflow<span class="brand-ai">.ai</span></span>
+            </a>
+            <div class="workspace-label">WORKSPACE</div>
+            <nav class="nav-menu">
+                <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+                <a class="nav-link {% if request.endpoint == 'task_list' %}active{% endif %}" href="{{ url_for('task_list') }}"><span>☷</span> My tasks</a>
+                <a class="nav-link {% if request.endpoint == 'calendar_view' %}active{% endif %}" href="{{ url_for('calendar_view') }}"><span>▦</span> Calendar</a>
+                <a class="nav-link {% if request.endpoint == 'notifications_view' %}active{% endif %}" href="{{ url_for('notifications_view') }}"><span>♢</span> Notifications {% if unread_notifications %}<b class="nav-count">{{ unread_notifications }}</b>{% endif %}</a>
+                <a class="nav-link {% if request.endpoint == 'ml_insights' %}active{% endif %}" href="{{ url_for('ml_insights') }}"><span>⌁</span> ML evaluation</a>
+                <a class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics') }}"><span>◷</span> Productivity</a>
+                <a class="nav-link" href="{{ url_for('dashboard') }}#projects"><span>◈</span> Projects</a>
+            </nav>
+            <div class="sidebar-note">
+                <div class="note-icon">✧</div>
+                <h3>Small steps.<br>Big progress.</h3>
+                <p>Make your next move count. Keep your goals in sight.</p>
+                <div class="note-decoration"></div>
+            </div>
+            <div class="sidebar-footer">
+                <div class="avatar" aria-label="User account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm0 2c-4.4 0-8 2.25-8 5v1h16v-1c0-2.75-3.6-5-8-5Z"/></svg></div>
+                <div><strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong><small><a href="{{ url_for('profile') }}">My profile</a></small></div>
+                <form method="post" action="{{ url_for('logout') }}"><button class="logout-mini" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v-2H5V6h5V4Zm7.6 3.6L16.2 9l2 2H9v2h9.2l-2 2 1.4 1.4L22 12l-4.4-4.4Z"/></svg></button></form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+                <div class="breadcrumb">Workspace <span>/</span> <strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+                <div class="topbar-right">
+                    <a class="notification-shortcut" href="{{ url_for('notifications_view') }}" aria-label="Notifications">♢{% if unread_notifications %}<span>{{ unread_notifications }}</span>{% endif %}</a><span class="today-label" id="todayLabel"></span>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☼</button>
+                    <a class="top-avatar" href="{{ url_for('profile') }}" aria-label="Open profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm0 2c-4.4 0-8 2.25-8 5v1h16v-1c0-2.75-3.6-5-8-5Z"/></svg></a>
+                </div>
+            </header>
+
+            <section class="page-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss message">×</button></div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </section>
+            <footer class="page-footer">TaskFlow AI <span>•</span> Plan intentionally. Finish confidently.</footer>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

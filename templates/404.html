@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Page not found · TaskFlow AI{% endblock %}
+{% block content %}<div class="empty-state error-page"><div class="empty-illustration">404</div><h2>This page took a detour.</h2><p>The page you requested could not be found.</p><a class="button button-primary" href="{{ url_for('dashboard') }}">Back to overview</a></div>{% endblock %}

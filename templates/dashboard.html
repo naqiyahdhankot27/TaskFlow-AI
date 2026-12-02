@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Overview · TaskFlow AI{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<div class="welcome-row">
+    <div>
+        <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+        <h1>Make today <span class="gradient-text">count.</span></h1>
+        <p class="subheading">A little progress each day adds up to big results.</p>
+    </div>
+    <a class="button button-primary" href="{{ url_for('task_list') }}#createTaskForm"><span>＋</span> New task</a>
+</div>
+
+<div class="stats-grid">
+    <article class="stat-card stat-purple">
+        <div class="stat-top"><span>Total tasks</span><span class="stat-icon">☷</span></div>
+        <div class="stat-number count-up" data-count="{{ total_tasks }}">0</div>
+        <div class="stat-foot"><span class="tiny-dot purple-dot"></span> Across your workspace</div>
+        <div class="stat-watermark">▤</div>
+    </article>
+    <article class="stat-card stat-green">
+        <div class="stat-top"><span>Completed</span><span class="stat-icon">✓</span></div>
+        <div class="stat-number count-up" data-count="{{ completed_tasks }}">0</div>
+        <div class="stat-foot"><span class="tiny-dot green-dot"></span> Tasks finished</div>
+        <div class="stat-watermark">✓</div>
+    </article>
+    <article class="stat-card stat-orange">
+        <div class="stat-top"><span>Overdue</span><span class="stat-icon">◷</span></div>
+        <div class="stat-number count-up" data-count="{{ overdue_tasks }}">0</div>
+        <div class="stat-foot"><span class="tiny-dot orange-dot"></span> Need your attention</div>
+        <div class="stat-watermark">◷</div>
+    </article>
+    <article class="stat-card stat-blue">
+        <div class="stat-top"><span>Overall progress</span><span class="stat-icon">↗</span></div>
+        <div class="stat-number"><span class="count-up" data-count="{{ overall_progress }}">0</span><small>%</small></div>
+        <div class="mini-progress"><span data-width="{{ overall_progress }}%"></span></div>
+        <div class="stat-foot">Average task completion</div>
+    </article>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel task-panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">STAY ON TRACK</p><h2>Upcoming tasks</h2></div>
+            <a class="text-link" href="{{ url_for('task_list') }}">View all <span>↗</span></a>
+        </div>
+        {% if tasks %}
+        <div class="task-list compact-task-list">
+            {% for task in tasks %}
+            <article class="task-row">
+                <div class="task-check {% if task.status == 'Done' %}checked{% endif %}">{% if task.status == 'Done' %}✓{% else %}<span></span>{% endif %}</div>
+                <div class="task-main">
+                    <div class="task-title-line"><strong>{{ task.title }}</strong><span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span></div>
+                    <div class="task-meta">{{ task.project_name or task.category }} <span>·</span> {{ task.deadline_label }}</div>
+                    <div class="progress-track"><span style="width: {{ task.progress }}%"></span></div>
+                </div>
+                <div class="task-percent">{{ task.progress }}%</div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-illustration">✦</div><h3>Your next chapter starts here</h3><p>Create your first task and turn plans into progress.</p><a class="button button-primary" href="{{ url_for('task_list') }}#createTaskForm">Create a task</a></div>
+        {% endif %}
+    </section>
+
+    <section class="panel chart-panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">A QUICK SNAPSHOT</p><h2>Task breakdown</h2></div>
+            <span class="panel-badge">Live data</span>
+        </div>
+        <div class="chart-wrap"><canvas id="taskStatusChart" aria-label="Task status chart"></canvas></div>
+        <div class="chart-legend">
+            <span><i class="legend-dot legend-todo"></i>To do</span>
+            <span><i class="legend-dot legend-progress"></i>In progress</span>
+            <span><i class="legend-dot legend-done"></i>Done</span>
+        </div>
+        <div class="chart-summary"><span>Active tasks</span><strong>{{ active_tasks }}</strong></div>
+    </section>
+</div>
+
+<section class="panel projects-panel" id="projects">
+    <div class="panel-heading">
+        <div><p class="eyebrow">ORGANIZE YOUR GOALS</p><h2>Your projects</h2></div>
+        <span class="panel-badge">{{ projects|length }} projects</span>
+    </div>
+    <div class="projects-grid">
+        {% for project in projects %}
+        <article class="project-card">
+            <div class="project-card-top"><span class="project-symbol" style="--project-color: {{ project.color }}">✦</span><span class="project-task-count">{{ project.task_count }} tasks</span></div>
+            <h3>{{ project.name }}</h3>
+            <div class="project-progress-label"><span>Progress</span><strong>{{ project.average_progress|round|int }}%</strong></div>
+            <div class="progress-track project-progress"><span style="width: {{ project.average_progress }}%; --project-color: {{ project.color }}"></span></div>
+        </article>
+        {% endfor %}
+        <form class="project-card add-project-card" action="{{ url_for('create_project') }}" method="post">
+            <label for="projectName">Create a project</label>
+            <div class="add-project-input"><input id="projectName" name="name" placeholder="e.g. Semester 5" maxlength="80" required><button type="submit" aria-label="Create project">＋</button></div>
+            <small>Group related tasks together.</small>
+        </form>
+    </div>
+</section>
+
+<div class="insight-banner">
+    <div class="insight-icon">✧</div>
+    <div><strong>Smart deadline insight</strong><p>The risk indicator on each unfinished task is a demo ML estimate. Keep deadlines and progress updated for the most useful task overview.</p></div>
+    <a href="{{ url_for('task_list') }}" class="insight-link">Review tasks ↗</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    window.taskFlowChartData = {{ chart_data|safe }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

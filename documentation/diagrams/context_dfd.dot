@@ -1,0 +1,7 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.7", ranksep="0.8", label="TaskFlow — Context-Level Data Flow Diagram", labelloc=t, fontsize=20, fontname="Arial"];
+node [fontname="Arial", fontsize=10]; edge [fontname="Arial", fontsize=9];
+user [shape=box,style="rounded",label="Student / User"];
+system [shape=ellipse,style="filled",fillcolor="#e6f2ff",label="0. TaskFlow\nTask & Progress Manager"];
+user -> system [label="Task details, updates,\nproject details, filters"];
+system -> user [label="Dashboard, task lists,\nprogress, deadlines, risk estimate"];
+}

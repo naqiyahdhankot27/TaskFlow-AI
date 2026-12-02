@@ -184,7 +184,7 @@ TaskFlow_AI/
 ├── screenshots/
 │   ├── dashboard.png
 │   ├── registration.png
-│   └── tasks-empty-state.png
+│   └── calender.png
 │
 └── documentation/
     ├── TaskFlow_Major_Project_Report.docx
